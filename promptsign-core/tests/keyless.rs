@@ -6,7 +6,6 @@ use base64::prelude::{Engine as _, BASE64_STANDARD};
 use ed25519_dalek::pkcs8::EncodePublicKey as _;
 use ed25519_dalek::Signer as _;
 use p256::ecdsa::signature::hazmat::PrehashSigner;
-use p256::pkcs8::EncodePublicKey as _;
 use profile::Profile;
 use promptsign_core::bundle::{pae, verify_envelope, PAYLOAD_TYPE};
 use promptsign_core::util::sha256_hex;

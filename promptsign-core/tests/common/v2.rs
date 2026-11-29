@@ -7,7 +7,6 @@ use super::profile::{self, Profile};
 use super::{validity, IssuerExt, MockSigstore};
 use base64::prelude::{Engine as _, BASE64_STANDARD};
 use ed25519_dalek::Signer as _;
-use p256::ecdsa::signature::Signer as _;
 use promptsign_core::bundle::{pae, PAYLOAD_TYPE};
 use promptsign_core::util::{format_iso8601, hex, sha256_hex};
 use serde_json::{json, Value};
