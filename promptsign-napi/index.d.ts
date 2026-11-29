@@ -128,7 +128,7 @@ export function coreVersion(): string;
 
 export type LogEntry =
   | { result: VerifyResult; decision?: 'allow' | 'block' }
-  | { unresolved: { name: string; message: string }; decision: 'allow' | 'block' }
+  | { unresolved: { name: string; message: string }; decision?: 'allow' | 'block' }
   | { error: { name?: string; target?: string; message: string }; decision?: 'allow' | 'block' };
 
 export interface LogInput {
@@ -145,7 +145,8 @@ export interface LogInput {
 
 /** Append decision log records (spec/08) to the logs the managed and the user
  * policy turn on and to `decisionLog`. A result may carry the action and
- * findings the caller settled on. Returns the logs that could not be written;
+ * findings the caller settled on. With a `harness`, the binding logs an entry
+ * without a `decision` as `allow`. Returns the logs that could not be written;
  * a failed write never throws. */
 export function logDecisions(input: LogInput): string[];
 

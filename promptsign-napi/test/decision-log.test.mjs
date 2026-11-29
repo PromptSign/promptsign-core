@@ -69,7 +69,29 @@ test('logDecisions writes a result, an unresolved skill and an error', () => {
   assert.equal(records[1].result, 'unresolved');
   assert.equal(records[1].findings[0].level, 'warn');
   assert.equal(records[2].result, 'error');
-  assert.equal(records[2].decision, undefined);
+  assert.equal(records[2].decision, 'allow');
+});
+
+test('logDecisions leaves the decision out for a command', () => {
+  const work = mkdtempSync(path.join(tmpdir(), 'psnapi-dlog-'));
+  const log = path.join(work, 'decisions.jsonl');
+
+  withEnv({ PROMPTSIGN_HOME: path.join(work, 'home') }, () => {
+    assert.deepEqual(
+      napi.logDecisions({
+        event: 'verify',
+        decisionLog: log,
+        entries: [{ error: { name: 'x', message: 'boom' } }],
+      }),
+      [],
+    );
+  });
+
+  const [record] = readFileSync(log, 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
+  assert.equal(record.decision, undefined);
 });
 
 test('logDecisions refuses a decision it does not know', () => {

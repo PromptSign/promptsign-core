@@ -90,7 +90,8 @@ fn decision_of(v: &Value) -> Result<Option<Decision>> {
 /// `{ harness?, event, decisionLog?, policyPath?, entries: [entry] }`, each
 /// entry `{ result, decision? }` (a VerifyResult from `verify`, its action and
 /// findings as the caller settled them), `{ unresolved: { name, message },
-/// decision }` or `{ error: { name?, target?, message }, decision? }`.
+/// decision? }` or `{ error: { name?, target?, message }, decision? }`. With
+/// a harness, the binding logs an entry without a decision as `allow`.
 ///
 /// Returns a JSON array of the logs that could not be written; a failed
 /// write never throws.
@@ -106,10 +107,13 @@ pub fn log_decisions(input: String) -> Result<String> {
             .ok_or_else(|| err("event is required".to_string()))?
             .to_string(),
     };
+    // A hook passes what it did; one that let the event through can leave the
+    // decision out. A command (no harness) logs none.
+    let passed = ctx.harness.as_ref().map(|_| Decision::Allow);
     let mut records = Vec::new();
 
     for e in input["entries"].as_array().into_iter().flatten() {
-        let decision = decision_of(&e["decision"])?;
+        let decision = decision_of(&e["decision"])?.or(passed);
         let text = |v: &Value, key: &str| v[key].as_str().unwrap_or_default().to_string();
 
         records.push(if e["result"].is_object() {
